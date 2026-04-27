@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Russify - Aprenda Declinações Russas + Pronomes</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #ffffff; transition: background-color 0.3s, color 0.3s; }
+        .animate-fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Dark mode styles - fundo escuro e contraste adequado */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-gray-50, body.dark-mode .bg-slate-50 {
+            background-color: #0f172a !important;
+        }
+        body.dark-mode .text-gray-800, body.dark-mode .text-gray-900, body.dark-mode .text-gray-700 {
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-gray-500, body.dark-mode .text-gray-400, body.dark-mode .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .border-gray-100, body.dark-mode .border-gray-200, body.dark-mode .border-gray-300 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .bg-indigo-50 {
+            background-color: #1e1b4b !important;
+        }
+        body.dark-mode .bg-indigo-100 {
+            background-color: #2e1065 !important;
+            color: #c4b5fd !important;
+        }
+        body.dark-mode button.bg-white {
+            background-color: #334155 !important;
+            color: #f1f5f9 !important;
+            border-color: #475569 !important;
+        }
+        body.dark-mode .bg-teal-50 {
+            background-color: #134e4a !important;
+        }
+        body.dark-mode .bg-amber-50 {
+            background-color: #451a03 !important;
+        }
+        body.dark-mode .text-indigo-600 {
+            color: #818cf8 !important;
+        }
+        body.dark-mode .text-teal-600 {
+            color: #2dd4bf !important;
+        }
+        body.dark-mode .text-amber-600 {
+            color: #fbbf24 !important;
+        }
+        body.dark-mode .bg-gray-50\/50 {
+            background-color: #1e293b !important;
+        }
+        body.dark-mode .bg-indigo-50\/50 {
+            background-color: #1e1b4b !important;
+        }
+        body.dark-mode .bg-green-50 {
+            background-color: #064e3b !important;
+        }
+        body.dark-mode .bg-red-50 {
+            background-color: #7f1d1d !important;
+        }
+        body.dark-mode .text-green-800 {
+            color: #86efac !important;
+        }
+        body.dark-mode .text-red-800 {
+            color: #fca5a5 !important;
+        }
+        body.dark-mode .bg-indigo-900 {
+            background-color: #312e81 !important;
+        }
+        body.dark-mode select, body.dark-mode option {
+            background-color: #1e293b !important;
+            color: #e2e8f0 !important;
+            border-color: #475569 !important;
+        }
+        /* Fonte maior para tabelas de pronomes */
+        .pronoun-table td, .pronoun-table th {
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+        }
+        .pronoun-table {
+            font-size: 1rem;
+        }
+        @media (max-width: 640px) {
+            .pronoun-table td, .pronoun-table th {
+                font-size: 0.875rem;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ==========================================
+        // 1. DADOS (Copiado de data.ts) - mantido igual
+        // ==========================================
+        const id = () => Math.random().toString(36).substring(2, 11);
+
+        const grammarRules = [
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura (Inanimado)', baseEndingInput: 'Consoante', targetEnding: '= Nom.', exampleBase: 'стол', exampleTarget: 'стол', note: 'Inanimado = Nominativo' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura (Animado)', baseEndingInput: 'Consoante', targetEnding: '+ -а', exampleBase: 'брат', exampleTarget: 'брата', note: 'Animado = Genitivo' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й (Inanimado)', baseEndingInput: '-й', targetEnding: '= Nom.', exampleBase: 'музей', exampleTarget: 'музей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й (Animado)', baseEndingInput: '-й', targetEnding: '→ -я', exampleBase: 'герой', exampleTarget: 'героя' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -ь (Inanimado)', baseEndingInput: '-ь', targetEnding: '= Nom.', exampleBase: 'гость', exampleTarget: 'гость' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -ь (Animado)', baseEndingInput: '-ь', targetEnding: '→ -я', exampleBase: 'гость', exampleTarget: 'гостя' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '= Nom.', exampleBase: 'окно', exampleTarget: 'окно' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '= Nom.', exampleBase: 'море', exampleTarget: 'море' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -мя', baseEndingInput: '-мя', targetEnding: '= Nom.', exampleBase: 'имя', exampleTarget: 'имя' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '→ -у', exampleBase: 'книга', exampleTarget: 'книгу' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: '→ -ю', exampleBase: 'неделя', exampleTarget: 'неделю' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '= Nom.', exampleBase: 'ночь', exampleTarget: 'ночь' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura (Inanimado)', baseEndingInput: 'Consoante', targetEnding: '= Nom. Pl.', exampleBase: 'стол', exampleTarget: 'столы' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura (Animado)', baseEndingInput: 'Consoante', targetEnding: '= Gen. Pl.', exampleBase: 'брат', exampleTarget: 'братьев' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Acusativo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '= Nom. Pl.', exampleBase: 'книга', exampleTarget: 'книги' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -у', exampleBase: 'стол', exampleTarget: 'столу' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -ю', exampleBase: 'музей', exampleTarget: 'музею' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -у', exampleBase: 'окно', exampleTarget: 'окну' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '+ -ю', exampleBase: 'море', exampleTarget: 'морю' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -мя', baseEndingInput: '-мя', targetEnding: '→ -ени', exampleBase: 'имя', exampleTarget: 'имени' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -а / -я', baseEndingInput: '-а / -я', targetEnding: '→ -е', exampleBase: 'книга', exampleTarget: 'книге' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '→ -и', exampleBase: 'ночь', exampleTarget: 'ночи' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ам', exampleBase: 'стол', exampleTarget: 'столам' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Plural', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -ям', exampleBase: 'музей', exampleTarget: 'музеям' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -ам', exampleBase: 'окно', exampleTarget: 'окнам' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '+ -ам', exampleBase: 'книга', exampleTarget: 'книгам' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Dativo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: '+ -ям', exampleBase: 'неделя', exampleTarget: 'неделям' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -а', exampleBase: 'стол', exampleTarget: 'стола' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '→ -я', exampleBase: 'музей', exampleTarget: 'музея' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -а', exampleBase: 'окно', exampleTarget: 'окна' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '→ -я', exampleBase: 'море', exampleTarget: 'моря' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '→ -ы', exampleBase: 'книга', exampleTarget: 'книги', note: 'após г, к, х, ж, ч, ш, щ → -и' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -я / -ь', baseEndingInput: '-я / -ь', targetEnding: '→ -и', exampleBase: 'неделя', exampleTarget: 'недели' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ов', exampleBase: 'стол', exampleTarget: 'столов', note: 'após ш, щ, ч, ж → -ей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Term. -й', baseEndingInput: '-й', targetEnding: '+ -ев', exampleBase: 'музей', exampleTarget: 'музеев' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '+ -ей', exampleBase: 'гость', exampleTarget: 'гостей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: 'perde vogal', exampleBase: 'окно', exampleTarget: 'окон' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '+ -ей', exampleBase: 'море', exampleTarget: 'морей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: 'perde vogal', exampleBase: 'книга', exampleTarget: 'книг' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: 'perde vogal', exampleBase: 'неделя', exampleTarget: 'недель' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Genitivo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '+ -ей', exampleBase: 'ночь', exampleTarget: 'ночей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ом', exampleBase: 'стол', exampleTarget: 'столом' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '→ -ем', exampleBase: 'музей', exampleTarget: 'музеем' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '→ -ом', exampleBase: 'окно', exampleTarget: 'окном' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '→ -ем', exampleBase: 'море', exampleTarget: 'морем' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '→ -ой', exampleBase: 'книга', exampleTarget: 'книгой', note: 'após ж, ч, ш, щ → -ей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: '→ -ей', exampleBase: 'неделя', exampleTarget: 'неделей' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '→ -ью', exampleBase: 'ночь', exampleTarget: 'ночью' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ами', exampleBase: 'стол', exampleTarget: 'столами' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -ями', exampleBase: 'музей', exampleTarget: 'музеями' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -ами', exampleBase: 'окно', exampleTarget: 'окнами' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '+ -ями', exampleBase: 'море', exampleTarget: 'морями' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '+ -ами', exampleBase: 'книга', exampleTarget: 'книгами' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Instrumental', number: 'Plural', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: '+ -ями', exampleBase: 'неделя', exampleTarget: 'неделями' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -е', exampleBase: 'стол', exampleTarget: 'столе' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -е', exampleBase: 'музей', exampleTarget: 'музее' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -е', exampleBase: 'окно', exampleTarget: 'окне' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '+ -е', exampleBase: 'море', exampleTarget: 'море' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Neutro', baseType: 'Term. -мя', baseEndingInput: '-мя', targetEnding: '+ -ени', exampleBase: 'имя', exampleTarget: 'имени' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -а / -я', baseEndingInput: '-а / -я', targetEnding: '→ -е', exampleBase: 'книга', exampleTarget: 'книге' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Feminino', baseType: 'Term. -ь', baseEndingInput: '-ь', targetEnding: '→ -и', exampleBase: 'ночь', exampleTarget: 'ночи' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ах', exampleBase: 'стол', exampleTarget: 'столах' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -ях', exampleBase: 'музей', exampleTarget: 'музеях' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '+ -ах', exampleBase: 'окно', exampleTarget: 'окнах' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '+ -ях', exampleBase: 'море', exampleTarget: 'морях' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '+ -ах', exampleBase: 'книга', exampleTarget: 'книгах' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -я', baseEndingInput: '-я', targetEnding: '+ -ях', exampleBase: 'неделя', exampleTarget: 'неделях' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Masculino', baseType: 'Consoante dura', baseEndingInput: 'Consoante', targetEnding: '+ -ы', exampleBase: 'стол', exampleTarget: 'столы', note: 'após г, к, х, ж, ч, ш, щ → -и' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Masculino', baseType: 'Term. -й / -ь', baseEndingInput: '-й / -ь', targetEnding: '+ -и', exampleBase: 'музей', exampleTarget: 'музеи' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -о', baseEndingInput: '-о', targetEnding: '→ -а', exampleBase: 'окно', exampleTarget: 'окна' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Neutro', baseType: 'Term. -е', baseEndingInput: '-е', targetEnding: '→ -я', exampleBase: 'море', exampleTarget: 'моря' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -а', baseEndingInput: '-а', targetEnding: '→ -ы', exampleBase: 'книга', exampleTarget: 'книги' },
+          { id: id(), grammarClass: 'Substantivo', caseName: 'Nominativo', number: 'Plural', gender: 'Feminino', baseType: 'Term. -я / -ь', baseEndingInput: '-я / -ь', targetEnding: '→ -и', exampleBase: 'неделя', exampleTarget: 'недели' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ый', exampleBase: 'новый', exampleTarget: 'новый' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ий', exampleBase: 'синий', exampleTarget: 'синий' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Neutro', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ое', exampleBase: 'новый', exampleTarget: 'новое' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Neutro', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ее', exampleBase: 'синий', exampleTarget: 'синее' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ая', exampleBase: 'новый', exampleTarget: 'новая' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-яя', exampleBase: 'синий', exampleTarget: 'синяя' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Plural', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ые', exampleBase: 'новый', exampleTarget: 'новые' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Nominativo', number: 'Plural', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ие', exampleBase: 'синий', exampleTarget: 'синие' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ого', exampleBase: 'новый', exampleTarget: 'нового' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-его', exampleBase: 'синий', exampleTarget: 'синего' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ой', exampleBase: 'новый', exampleTarget: 'новой' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ей', exampleBase: 'синий', exampleTarget: 'синей' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ых', exampleBase: 'новый', exampleTarget: 'новых' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-их', exampleBase: 'синий', exampleTarget: 'синих' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ому', exampleBase: 'новый', exampleTarget: 'новому' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ему', exampleBase: 'синий', exampleTarget: 'синему' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ой', exampleBase: 'новый', exampleTarget: 'новой' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ей', exampleBase: 'синий', exampleTarget: 'синей' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Plural', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ым', exampleBase: 'новый', exampleTarget: 'новым' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Dativo', number: 'Plural', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-им', exampleBase: 'синий', exampleTarget: 'синим' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Inanimado', baseEndingInput: 'base', targetEnding: '= Nom.', exampleBase: 'новый', exampleTarget: 'новый' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Singular', gender: 'Masculino', baseType: 'Animado', baseEndingInput: 'base', targetEnding: '= Gen.', exampleBase: 'новый', exampleTarget: 'нового' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Singular', gender: 'Neutro', baseType: 'Duro/Macio', baseEndingInput: 'base', targetEnding: '= Nom.', exampleBase: 'новый', exampleTarget: 'новое' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ую', exampleBase: 'новый', exampleTarget: 'новую' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-юю', exampleBase: 'синий', exampleTarget: 'синюю' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Plural', gender: 'Masculino', baseType: 'Inanimado', baseEndingInput: 'base', targetEnding: '= Nom.', exampleBase: 'новый', exampleTarget: 'новые' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Acusativo', number: 'Plural', gender: 'Masculino', baseType: 'Animado', baseEndingInput: 'base', targetEnding: '= Gen.', exampleBase: 'новый', exampleTarget: 'новых' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ым', exampleBase: 'новый', exampleTarget: 'новым' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-им', exampleBase: 'синий', exampleTarget: 'синим' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ой', exampleBase: 'новый', exampleTarget: 'новой' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ей', exampleBase: 'синий', exampleTarget: 'синей' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Plural', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ыми', exampleBase: 'новый', exampleTarget: 'новыми' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Instrumental', number: 'Plural', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ими', exampleBase: 'синий', exampleTarget: 'синими' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ом', exampleBase: 'новый', exampleTarget: 'новом' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ем', exampleBase: 'синий', exampleTarget: 'синем' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Feminino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ой', exampleBase: 'новый', exampleTarget: 'новой' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Singular', gender: 'Feminino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-ей', exampleBase: 'синий', exampleTarget: 'синей' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Masculino', baseType: 'Duro', baseEndingInput: 'base', targetEnding: '-ых', exampleBase: 'новый', exampleTarget: 'новых' },
+           { id: id(), grammarClass: 'Adjetivo', caseName: 'Prepositivo', number: 'Plural', gender: 'Masculino', baseType: 'Macio', baseEndingInput: 'base', targetEnding: '-их', exampleBase: 'синий', exampleTarget: 'синих' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ий', exampleBase: 'прочитавший', exampleTarget: 'прочитавший' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Nominativo', number: 'Singular', gender: 'Feminino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ая', exampleBase: 'прочитавший', exampleTarget: 'прочитавшая' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-его', exampleBase: 'прочитавший', exampleTarget: 'прочитавшего' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Singular', gender: 'Feminino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ей', exampleBase: 'прочитавший', exampleTarget: 'прочитавшей' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ему', exampleBase: 'прочитавший', exampleTarget: 'прочитавшему' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Dativo', number: 'Singular', gender: 'Feminino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ей', exampleBase: 'прочитавший', exampleTarget: 'прочитавшей' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-им', exampleBase: 'прочитавший', exampleTarget: 'прочитавшим' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Instrumental', number: 'Singular', gender: 'Feminino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ей', exampleBase: 'прочитавший', exampleTarget: 'прочитавшей' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-ем', exampleBase: 'прочитавший', exampleTarget: 'прочитавшем' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Plural', gender: 'Masculino', baseType: 'Ativo Passado', baseEndingInput: '-вш-', targetEnding: '-их', exampleBase: 'прочитавшие', exampleTarget: 'прочитавших' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Presente', baseEndingInput: '-ющ-', targetEnding: '-ий', exampleBase: 'читающий', exampleTarget: 'читающий' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Presente', baseEndingInput: '-ющ-', targetEnding: '-его', exampleBase: 'читающий', exampleTarget: 'читающего' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Presente', baseEndingInput: '-ющ-', targetEnding: '-ему', exampleBase: 'читающий', exampleTarget: 'читающему' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Presente', baseEndingInput: '-ющ-', targetEnding: '-им', exampleBase: 'читающий', exampleTarget: 'читающим' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Ativo Presente', baseEndingInput: '-ющ-', targetEnding: '-ем', exampleBase: 'читающий', exampleTarget: 'читающем' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Passado', baseEndingInput: '-нн-', targetEnding: '-ый', exampleBase: 'написанный', exampleTarget: 'написанный' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Passado', baseEndingInput: '-нн-', targetEnding: '-ого', exampleBase: 'написанный', exampleTarget: 'написанного' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Passado', baseEndingInput: '-нн-', targetEnding: '-ому', exampleBase: 'написанный', exampleTarget: 'написанному' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Passado', baseEndingInput: '-нн-', targetEnding: '-ым', exampleBase: 'написанный', exampleTarget: 'написанным' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Passado', baseEndingInput: '-нн-', targetEnding: '-ом', exampleBase: 'написанный', exampleTarget: 'написанном' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Nominativo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Presente', baseEndingInput: '-ем-', targetEnding: '-ый', exampleBase: 'читаемый', exampleTarget: 'читаемый' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Genitivo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Presente', baseEndingInput: '-ем-', targetEnding: '-ого', exampleBase: 'читаемый', exampleTarget: 'читаемого' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Dativo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Presente', baseEndingInput: '-ем-', targetEnding: '-ому', exampleBase: 'читаемый', exampleTarget: 'читаемому' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Instrumental', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Presente', baseEndingInput: '-ем-', targetEnding: '-ым', exampleBase: 'читаемый', exampleTarget: 'читаемым' },
+           { id: id(), grammarClass: 'Particípio', caseName: 'Prepositivo', number: 'Singular', gender: 'Masculino', baseType: 'Passivo Presente', baseEndingInput: '-ем-', targetEnding: '-ом', exampleBase: 'читаемый', exampleTarget: 'читаемом' },
+        ];
+
+        const allEndings = [
+          '-а', '-я', '-ы', '-и', '-у', '-ю', 
+          '-о', '-е', '-ом', '-ем', '-ой', '-ей', '-ью',
+          '-ов', '-ев', '-ей', '-ам', '-ям', '-ами', '-ями',
+          '-ах', '-ях', '-енем', '-ени', 'perde vogal',
+          '-ый', '-ий', '-ое', '-ее', '-ая', '-яя', 
+          '-ые', '-ие', '-ого', '-его', '-ому', '-ему',
+          '-ую', '-юю', '-ым', '-им', '-ыми', '-ими',
+          '-ых', '-их',
+          '= Nom.', '= Gen.', '= Nom. Pl.', '= Gen. Pl.'
+        ];
+
+        // ÍCONES (mantidos)
+        const IconBookOpen = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+        );
+
+        const IconBrain = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"></path>
+                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"></path>
+            </svg>
+        );
+
+        const IconGraduationCap = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+        );
+
+        const IconArrowRight = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+        );
+
+        const IconCheckCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        );
+
+        const IconXCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+        );
+        
+        const IconUsers = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        );
+        
+        const IconSun = ({ size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        );
+        
+        const IconMoon = ({ size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        );
+
+        // Componentes base
+        const Button = ({ children, variant = 'primary', size = 'md', className = '', ...props }) => {
+            const baseClasses = "inline-flex items-center justify-center rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2";
+            const variants = {
+                primary: "bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-500",
+                secondary: "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 focus:ring-indigo-500",
+                outline: "bg-transparent border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50 focus:ring-indigo-500",
+                danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+                success: "bg-green-600 text-white hover:bg-green-700 focus:ring-green-500"
+            };
+            const sizes = { sm: "px-3 py-1.5 text-sm", md: "px-4 py-2 text-base", lg: "px-6 py-3 text-lg" };
+            return (
+                <button className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`} {...props}>
+                    {children}
+                </button>
+            );
+        };
+
+        const Card = ({ children, className = '', title }) => {
+            return (
+                <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden ${className}`}>
+                    {title && (
+                        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/30">
+                            <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">{title}</h3>
+                        </div>
+                    )}
+                    <div className="p-6">{children}</div>
+                </div>
+            );
+        };
+
+        // ==================== HOME (com título corrigido) ====================
+        const Home = ({ onChangeView }) => {
+            return (
+                <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+                    <div className="text-center space-y-4 py-10">
+                        <h1 className="text-6xl font-extrabold text-indigo-900 dark:text-indigo-300 tracking-tight inline-flex items-center justify-center gap-3 flex-wrap">
+                            <span>Russify</span>
+                            <span className="text-xl bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-full px-3 py-1 font-semibold">gratuito</span>
+                        </h1>
+                        <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                        Domine as declinações russas. Pratique <strong>Substantivos</strong>, <strong>Adjetivos</strong> e <strong>Particípios</strong>, acerte as desinências e melhore sua gramática.
+                        </p>
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <div onClick={() => onChangeView('QUIZ')}>
+                            <Card className="hover:shadow-md transition-shadow cursor-pointer border-t-4 border-t-indigo-500 h-full">
+                                <div className="flex flex-col items-center text-center space-y-4">
+                                    <div className="p-4 bg-indigo-50 dark:bg-indigo-950 rounded-full text-indigo-600 dark:text-indigo-400"><IconBrain size={40} /></div>
+                                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Modo Quiz</h2>
+                                    <p className="text-gray-500 dark:text-gray-400">Teste seu conhecimento adivinhando a desinência correta.</p>
+                                    <Button size="lg" onClick={(e) => { e.stopPropagation(); onChangeView('QUIZ'); }} className="w-full">Começar Quiz</Button>
+                                </div>
+                            </Card>
+                        </div>
+                        <div onClick={() => onChangeView('REFERENCE')}>
+                            <Card className="hover:shadow-md transition-shadow cursor-pointer border-t-4 border-t-teal-500 h-full">
+                                <div className="flex flex-col items-center text-center space-y-4">
+                                    <div className="p-4 bg-teal-50 dark:bg-teal-950 rounded-full text-teal-600 dark:text-teal-400"><IconBookOpen size={40} /></div>
+                                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Tabela de Regras</h2>
+                                    <p className="text-gray-500 dark:text-gray-400">Consulte as tabelas completas de declinação.</p>
+                                    <Button size="lg" variant="secondary" onClick={(e) => { e.stopPropagation(); onChangeView('REFERENCE'); }} className="w-full">Ver Tabelas</Button>
+                                </div>
+                            </Card>
+                        </div>
+                        <div onClick={() => onChangeView('PRONOUNS')}>
+                            <Card className="hover:shadow-md transition-shadow cursor-pointer border-t-4 border-t-amber-500 h-full">
+                                <div className="flex flex-col items-center text-center space-y-4">
+                                    <div className="p-4 bg-amber-50 dark:bg-amber-950 rounded-full text-amber-600 dark:text-amber-400"><IconUsers size={40} /></div>
+                                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Pronomes Russos</h2>
+                                    <p className="text-gray-500 dark:text-gray-400">Tabela completa com traduções contextuais.</p>
+                                    <Button size="lg" variant="secondary" onClick={(e) => { e.stopPropagation(); onChangeView('PRONOUNS'); }} className="w-full">Ver Pronomes</Button>
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                    <div className="text-center text-gray-400 text-sm pt-8">
+                        <div className="flex justify-center items-center gap-2"><IconGraduationCap size={16} /> <span>Bons estudos! Удачи!</span></div>
+                    </div>
+                </div>
+            );
+        };
+
+        // ==================== REFERENCE (resumido, igual ao anterior) ====================
+        const Reference = ({ onBack }) => {
+            const [filterClass, setFilterClass] = React.useState('Todos');
+            const [filterCase, setFilterCase] = React.useState('Todos');
+            const [filterNumber, setFilterNumber] = React.useState('Todos');
+            const classes = ['Substantivo', 'Adjetivo', 'Particípio'];
+            const cases = ['Nominativo', 'Acusativo', 'Genitivo', 'Dativo', 'Instrumental', 'Prepositivo'];
+            const genders = ['Masculino', 'Neutro', 'Feminino'];
+            const filteredRules = React.useMemo(() => {
+                return grammarRules.filter(r => (filterClass === 'Todos' || r.grammarClass === filterClass) &&
+                                                (filterCase === 'Todos' || r.caseName === filterCase) &&
+                                                (filterNumber === 'Todos' || r.number === filterNumber));
+            }, [filterClass, filterCase, filterNumber]);
+            return (
+                <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+                    <div className="flex items-center gap-4 mb-6"><Button variant="secondary" size="sm" onClick={onBack}>&larr; Voltar</Button><h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Tabelas de Referência</h1></div>
+                    <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 items-center">
+                        <div className="flex flex-col gap-1"><label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Classe</label>
+                        <select className="border border-gray-300 dark:border-gray-600 rounded-md p-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" value={filterClass} onChange={(e) => setFilterClass(e.target.value)}>
+                            <option value="Todos">Todas</option>{classes.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select></div>
+                        <div className="flex flex-col gap-1"><label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Caso</label>
+                        <select className="border border-gray-300 dark:border-gray-600 rounded-md p-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" value={filterCase} onChange={(e) => setFilterCase(e.target.value)}>
+                            <option value="Todos">Todos</option>{cases.map(c => <option key={c} value={c}>{c}</option>)}
+                        </select></div>
+                        <div className="flex flex-col gap-1"><label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">Número</label>
+                        <select className="border border-gray-300 dark:border-gray-600 rounded-md p-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100" value={filterNumber} onChange={(e) => setFilterNumber(e.target.value)}>
+                            <option value="Todos">Todos</option><option value="Singular">Singular</option><option value="Plural">Plural</option>
+                        </select></div>
+                    </div>
+                    <div className="space-y-8">
+                        {filteredRules.length === 0 && <div className="text-center py-10 text-gray-500 dark:text-gray-400">Nenhuma regra encontrada.</div>}
+                        {cases.map(c => (filterCase === 'Todos' || filterCase === c) && ['Singular', 'Plural'].map(n => {
+                            if (filterNumber !== 'Todos' && filterNumber !== n) return null;
+                            const blockRules = filteredRules.filter(r => r.caseName === c && r.number === n);
+                            if (blockRules.length === 0) return null;
+                            return (
+                                <div key={`${c}-${n}`} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                    <div className="bg-indigo-50 dark:bg-indigo-950/50 px-6 py-3 border-b border-indigo-100 dark:border-indigo-900 flex items-center gap-2">
+                                        <h2 className="text-lg font-bold text-indigo-900 dark:text-indigo-300">{c}</h2>
+                                        <span className="text-indigo-400 dark:text-indigo-500 font-medium text-sm px-2 py-0.5 border border-indigo-200 dark:border-indigo-800 rounded-full bg-white dark:bg-gray-800">{n}</span>
+                                    </div>
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-sm">
+                                            <thead className="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 uppercase text-xs"><tr><th className="px-6 py-3">Gênero</th><th className="px-6 py-3">Classe</th><th className="px-6 py-3">Tipo / Base</th><th className="px-6 py-3">Desinência</th><th className="px-6 py-3">Exemplo</th></tr></thead>
+                                            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                                                {genders.map(g => {
+                                                    const genderRules = blockRules.filter(r => r.gender === g);
+                                                    if (genderRules.length === 0) return null;
+                                                    return genderRules.map((rule, idx) => (
+                                                        <tr key={rule.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                                            {idx === 0 && <td className="px-6 py-3 font-medium text-gray-900 dark:text-gray-200 align-top" rowSpan={genderRules.length}>{g}</td>}
+                                                            <td className="px-6 py-3"><span className={`text-[10px] px-2 py-0.5 rounded border uppercase font-bold tracking-wide ${rule.grammarClass === 'Substantivo' ? 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-800' : rule.grammarClass === 'Adjetivo' ? 'bg-green-50 text-green-600 border-green-100 dark:bg-green-950/50 dark:text-green-400 dark:border-green-800' : 'bg-purple-50 text-purple-600 border-purple-100 dark:bg-purple-950/50 dark:text-purple-400 dark:border-purple-800'}`}>{rule.grammarClass.substring(0,4)}</span></td>
+                                                            <td className="px-6 py-3 text-gray-600 dark:text-gray-300">{rule.baseType}</td>
+                                                            <td className="px-6 py-3"><span className="inline-block bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded font-mono font-bold">{rule.targetEnding}</span>{rule.note && <div className="text-xs text-gray-400 dark:text-gray-500 mt-1 italic">{rule.note}</div>}</td>
+                                                            <td className="px-6 py-3 font-mono text-gray-700 dark:text-gray-200">{rule.exampleBase} &rarr; <strong>{rule.exampleTarget}</strong></td>
+                                                        </tr>
+                                                    ));
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            );
+                        }))}
+                    </div>
+                </div>
+            );
+        };
+
+        // ==================== QUIZ (com correção) ====================
+        const uniqueEndings = [...new Set(allEndings)];
+        const Quiz = ({ onBack }) => {
+            const [currentQuestion, setCurrentQuestion] = React.useState(null);
+            const [selectedOption, setSelectedOption] = React.useState(null);
+            const [isCorrect, setIsCorrect] = React.useState(null);
+            const [score, setScore] = React.useState(0);
+            const [total, setTotal] = React.useState(0);
+            const generateQuestion = React.useCallback(() => {
+                const randomIndex = Math.floor(Math.random() * grammarRules.length);
+                const rule = grammarRules[randomIndex];
+                const correct = rule.targetEnding;
+                let distractors = new Set();
+                while (distractors.size < 3) {
+                    const randEnding = uniqueEndings[Math.floor(Math.random() * uniqueEndings.length)];
+                    if (randEnding !== correct) distractors.add(randEnding);
+                }
+                let options = [correct, ...distractors];
+                for (let i = options.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [options[i], options[j]] = [options[j], options[i]];
+                }
+                setCurrentQuestion({ rule, options });
+                setSelectedOption(null);
+                setIsCorrect(null);
+            }, []);
+            React.useEffect(() => { generateQuestion(); }, [generateQuestion]);
+            const handleOptionClick = (option) => {
+                if (selectedOption) return;
+                setSelectedOption(option);
+                const correct = option === currentQuestion?.rule.targetEnding;
+                setIsCorrect(correct);
+                setTotal(t => t + 1);
+                if (correct) setScore(s => s + 1);
+            };
+            const handleNext = () => generateQuestion();
+            const getClassBadgeColor = (gClass) => {
+                switch(gClass) {
+                    case 'Substantivo': return 'bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-800';
+                    case 'Adjetivo': return 'bg-green-100 text-green-700 border-green-200 dark:bg-green-950/70 dark:text-green-300 dark:border-green-800';
+                    case 'Particípio': return 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-950/70 dark:text-purple-300 dark:border-purple-800';
+                    default: return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
+                }
+            };
+            if (!currentQuestion) return <div className="text-center p-10">Carregando...</div>;
+            const { rule } = currentQuestion;
+            return (
+                <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+                    <div className="flex justify-between items-center mb-6">
+                        <Button variant="secondary" size="sm" onClick={onBack}>&larr; Voltar</Button>
+                        <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-sm text-sm font-semibold text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700">Placar: <span className="text-indigo-600 dark:text-indigo-400">{score}</span> / {total}</div>
+                    </div>
+                    <Card className="border-t-4 border-t-indigo-500 relative">
+                        <div className="absolute top-4 right-4"><span className={`px-2 py-1 rounded-md text-xs font-bold border ${getClassBadgeColor(rule.grammarClass)}`}>{rule.grammarClass}</span></div>
+                        <div className="text-center space-y-6 mt-4">
+                            <div className="space-y-2"><h3 className="text-sm font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">Caso Gramatical</h3><div className="text-2xl font-bold text-gray-800 dark:text-gray-100">{rule.caseName} <span className="text-indigo-600 dark:text-indigo-400">{rule.number}</span></div></div>
+                            <div className="py-6 bg-gray-50 dark:bg-gray-800/70 rounded-xl space-y-3">
+                                <div className="flex justify-center items-center gap-3 flex-wrap"><span className="px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded text-sm text-gray-600 dark:text-gray-300">{rule.gender}</span><span className="px-2 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded text-sm text-gray-600 dark:text-gray-300">{rule.baseType}</span></div>
+                                <div className="flex items-center justify-center text-3xl font-mono pt-4"><span className="dark:text-gray-200">{rule.exampleBase}</span><IconArrowRight className="mx-4 text-gray-400 dark:text-gray-500" /><span className="font-bold text-indigo-600 dark:text-indigo-400">?</span></div>
+                                <p className="text-xs text-gray-400 dark:text-gray-500">Qual a desinência correta?</p>
+                            </div>
+                        </div>
+                    </Card>
+                    <div className="grid grid-cols-2 gap-4">
+                        {currentQuestion.options.map((option, idx) => {
+                            let variant = 'secondary';
+                            if (selectedOption) {
+                                if (option === rule.targetEnding) variant = 'success';
+                                else if (option === selectedOption && !isCorrect) variant = 'danger';
+                            }
+                            return <Button key={idx} variant={variant} className={`h-16 text-lg transition-all ${selectedOption && option !== rule.targetEnding && option !== selectedOption ? 'opacity-50' : ''}`} onClick={() => handleOptionClick(option)} disabled={!!selectedOption}>{option}</Button>;
+                        })}
+                    </div>
+                    {selectedOption && (
+                        <div className={`p-4 rounded-lg border flex items-start gap-3 animate-fade-in ${isCorrect ? 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800' : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'}`}>
+                            <div className="mt-1">{isCorrect ? <IconCheckCircle className="text-green-600 dark:text-green-400" /> : <IconXCircle className="text-red-600 dark:text-red-400" />}</div>
+                            <div className="flex-1">
+                                <p className={`font-bold ${isCorrect ? 'text-green-800 dark:text-green-300' : 'text-red-800 dark:text-red-300'}`}>{isCorrect ? 'Correto!' : 'Incorreto!'}</p>
+                                <p className="text-gray-700 dark:text-gray-300 mt-1">Regra: {rule.baseEndingInput} &rarr; <strong>{rule.targetEnding}</strong></p>
+                                <p className="text-gray-700 dark:text-gray-300">Exemplo: {rule.exampleBase} &rarr; <strong>{rule.exampleTarget}</strong></p>
+                                {rule.note && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 italic">Nota: {rule.note}</p>}
+                            </div>
+                            <Button onClick={handleNext} size="sm">Próximo <IconArrowRight size={16} className="ml-1" /></Button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // ==================== PRONOUN TABLES (com traduções e fonte maior) ====================
+        const PronounTables = ({ onBack }) => {
+            const pronounData = [
+                { title: "Interrogativos", description: "Quem / O quê - as perguntas mudam conforme o caso", categories: [
+                    { label: "Кто? (quem?) / Что? (o quê?)", table: [
+                        ["Caso", "Russo (кто?)", "Tradução", "Russo (что?)", "Tradução"],
+                        ["Nominativo", "кто", "quem", "что", "o quê"],
+                        ["Genitivo", "кого", "de quem", "чего", "de quê"],
+                        ["Dativo", "кому", "a quem", "чему", "a quê"],
+                        ["Acusativo", "кого", "quem (obj.dir.)", "что", "o quê (obj.dir.)"],
+                        ["Instrumental", "кем", "por quem / com quem", "чем", "com o quê / por quê"],
+                        ["Prepositivo", "о ком", "sobre quem", "о чём", "sobre o quê"]
+                    ] }
+                ]},
+                { title: "Pessoais", description: "Eu, Tu, Ele... - traduções variam conforme o papel na frase", categories: [
+                    { label: "Я (Eu)", table: [["Caso", "Russo", "Tradução"],["Nominativo","я","eu"],["Genitivo","меня","me / de mim"],["Dativo","мне","me / para mim"],["Acusativo","меня","me (obj.dir.)"],["Instrumental","мной (мною)","comigo / por mim"],["Prepositivo","обо мне","sobre mim"]] },
+                    { label: "Ты (Tu/Você)", table: [["Caso","Russo","Tradução"],["Nominativo","ты","tu / você"],["Genitivo","тебя","te / de ti"],["Dativo","тебе","te / para ti"],["Acusativo","тебя","te (obj.dir.)"],["Instrumental","тобой (тобою)","contigo / por ti"],["Prepositivo","о тебе","sobre ti"]] },
+                    { label: "Он / Оно (Ele)", table: [["Caso","Russo","Tradução"],["Nominativo","он / оно","ele / isso"],["Genitivo","его","o / dele"],["Dativo","ему","lhe / para ele"],["Acusativo","его","o (obj.dir.)"],["Instrumental","им","com ele / por ele"],["Prepositivo","о нём","sobre ele"]] },
+                    { label: "Она (Ela)", table: [["Caso","Russo","Tradução"],["Nominativo","она","ela"],["Genitivo","её","a / dela"],["Dativo","ей","lhe / para ela"],["Acusativo","её","a (obj.dir.)"],["Instrumental","ей / ею","com ela / por ela"],["Prepositivo","о ней","sobre ela"]] },
+                    { label: "Мы (Nós)", table: [["Caso","Russo","Tradução"],["Nominativo","мы","nós"],["Genitivo","нас","nos / de nós"],["Dativo","нам","nos / para nós"],["Acusativo","нас","nos (obj.dir.)"],["Instrumental","нами","connosco / por nós"],["Prepositivo","о нас","sobre nós"]] },
+                    { label: "Вы (Vocês / O Senhor)", table: [["Caso","Russo","Tradução"],["Nominativo","вы","vocês / o senhor"],["Genitivo","вас","vos / de vós"],["Dativo","вам","vos / para vós"],["Acusativo","вас","vos (obj.dir.)"],["Instrumental","вами","convosco / por vós"],["Prepositivo","о вас","sobre vós"]] },
+                    { label: "Они (Eles/Elas)", table: [["Caso","Russo","Tradução"],["Nominativo","они","eles / elas"],["Genitivo","их","os / as / deles(as)"],["Dativo","им","lhes / para eles(las)"],["Acusativo","их","os / as (obj.dir.)"],["Instrumental","ими","com eles(las) / por eles"],["Prepositivo","о них","sobre eles(las)"]] }
+                ]},
+                { title: "Possessivos e Demonstrativos", description: "Meu, teu, este, aquele - indicam posse ou direção", categories: [
+                    { label: "Мой (meu) / Твой (teu) - exemplo masculino", table: [
+                        ["Caso", "Мой (meu)", "Tradução", "Твой (teu)", "Tradução"],
+                        ["Nominativo", "мой", "meu", "твой", "teu"],
+                        ["Genitivo", "моего", "do meu", "твоего", "do teu"],
+                        ["Dativo", "моему", "ao meu", "твоему", "ao teu"],
+                        ["Acusativo (anim/inan)", "моего / мой", "do meu / meu", "твоего / твой", "do teu / teu"],
+                        ["Instrumental", "моим", "com meu", "твоим", "com teu"],
+                        ["Prepositivo", "о моём", "sobre meu", "о твоём", "sobre teu"]
+                    ] },
+                    { label: "Этот (este) / Тот (aquele) - exemplo masculino", table: [
+                        ["Caso", "Этот (este)", "Tradução", "Тот (aquele)", "Tradução"],
+                        ["Nominativo", "этот", "este", "тот", "aquele"],
+                        ["Genitivo", "этого", "deste", "того", "daquele"],
+                        ["Dativo", "этому", "a este", "тому", "àquele"],
+                        ["Acusativo (anim/inan)", "этого / этот", "deste / este", "того / тот", "daquele / aquele"],
+                        ["Instrumental", "этим", "com este", "тем", "com aquele"],
+                        ["Prepositivo", "об этом", "sobre este", "о том", "sobre aquele"]
+                    ] }
+                ]},
+                { title: "Reflexivo", description: "Себя - não tem nominativo, sempre se refere ao sujeito", categories: [
+                    { label: "Себя (si mesmo)", table: [
+                        ["Caso", "Russo", "Tradução"],
+                        ["Nominativo", "———", "(não usado)"],
+                        ["Genitivo", "себя", "de si / a si mesmo"],
+                        ["Dativo", "себе", "para si"],
+                        ["Acusativo", "себя", "se (a si mesmo)"],
+                        ["Instrumental", "собой (собою)", "por si / consigo"],
+                        ["Prepositivo", "о себе", "sobre si mesmo"]
+                    ] }
+                ]}
+            ];
+            return (
+                <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
+                    <div className="flex items-center gap-4 mb-4"><Button variant="secondary" size="sm" onClick={onBack}>&larr; Voltar</Button><h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Tabela de Pronomes Russos</h1></div>
+                    <p className="text-gray-500 dark:text-gray-400 -mt-2 mb-4">Todos os tipos com tradução contextual para cada caso. Fonte ampliada para melhor leitura.</p>
+                    {pronounData.map((group, idx) => (
+                        <div key={idx} className="space-y-3">
+                            <div className="border-l-4 border-amber-500 pl-4"><h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">{group.title}</h2><p className="text-sm text-gray-500 dark:text-gray-400">{group.description}</p></div>
+                            {group.categories.map((cat, catIdx) => (
+                                <Card key={catIdx} className="overflow-hidden border border-gray-200 dark:border-gray-700">
+                                    <div className="bg-amber-50 dark:bg-amber-950/50 px-5 py-2 border-b border-amber-100 dark:border-amber-900"><h3 className="font-semibold text-amber-800 dark:text-amber-300 text-lg">{cat.label}</h3></div>
+                                    <div className="overflow-x-auto">
+                                        <table className="min-w-full text-base pronoun-table">
+                                            <tbody>
+                                                {cat.table.map((row, rIdx) => (
+                                                    <tr key={rIdx} className={rIdx === 0 ? "bg-gray-100 dark:bg-gray-800/70 font-semibold" : "border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50"}>
+                                                        {row.map((cell, cIdx) => (
+                                                            <td key={cIdx} className="px-4 py-3 whitespace-nowrap font-mono text-gray-700 dark:text-gray-300 first:font-medium first:text-gray-900 dark:first:text-gray-100">
+                                                                {cell}
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    ))}
+                    <div className="text-center text-xs text-gray-400 dark:text-gray-500 pt-4">Tabelas baseadas nas normas gramaticais do russo padrão. Traduções contextuais adicionadas.</div>
+                </div>
+            );
+        };
+
+        // ErrorBoundary
+        class ErrorBoundary extends React.Component {
+            constructor(props) { super(props); this.state = { hasError: false, errorMsg: '' }; }
+            static getDerivedStateFromError(error) { return { hasError: true, errorMsg: error.toString() }; }
+            componentDidCatch(error, errorInfo) { console.error("Erro no app:", error, errorInfo); }
+            render() {
+                if (this.state.hasError) {
+                    return <div className="p-8 text-center"><h2 className="text-xl font-bold text-red-600 dark:text-red-400">Algo deu errado.</h2><p className="text-gray-600 dark:text-gray-300">{this.state.errorMsg}</p><button onClick={() => window.location.reload()} className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded">Recarregar</button></div>;
+                }
+                return this.props.children;
+            }
+        }
+
+        // App principal
+        function App() {
+            const [currentView, setCurrentView] = React.useState('HOME');
+            const [isDark, setIsDark] = React.useState(() => {
+                const saved = localStorage.getItem('darkMode');
+                if (saved !== null) return saved === 'true';
+                return window.matchMedia('(prefers-color-scheme: dark)').matches;
+            });
+            React.useEffect(() => {
+                if (isDark) {
+                    document.documentElement.classList.add('dark');
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('darkMode', 'true');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('darkMode', 'false');
+                }
+            }, [isDark]);
+            const toggleDarkMode = () => setIsDark(!isDark);
+            return (
+                <div className="min-h-screen bg-white dark:bg-slate-950 text-gray-900 dark:text-gray-100 font-sans transition-colors">
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="flex justify-end mb-4">
+                            <button onClick={toggleDarkMode} className="p-2 rounded-full bg-gray-100 dark:bg-gray-800 shadow-md border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" aria-label="Alternar modo escuro">
+                                {isDark ? <IconSun size={20} /> : <IconMoon size={20} />}
+                            </button>
+                        </div>
+                        {currentView === 'HOME' && <Home onChangeView={setCurrentView} />}
+                        {currentView === 'QUIZ' && <Quiz onBack={() => setCurrentView('HOME')} />}
+                        {currentView === 'REFERENCE' && <Reference onBack={() => setCurrentView('HOME')} />}
+                        {currentView === 'PRONOUNS' && <PronounTables onBack={() => setCurrentView('HOME')} />}
+                    </div>
+                    <footer className="text-center py-6 text-gray-400 dark:text-gray-500 text-sm">© 2026 Peter Poliglota</footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ErrorBoundary><App /></ErrorBoundary>);
+    </script>
+</body>
+</html>
